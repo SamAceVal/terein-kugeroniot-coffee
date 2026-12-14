@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "tsx prisma/setup.ts",
     "build:deploy": "prisma migrate deploy && tsx prisma/setup.ts && next build",
+    "demo": "node scripts/demo.mjs",
     "build:demo": "node -e \"if(process.env.DEMO_MODE!=='yes'){console.error('build:demo needs DEMO_MODE=yes');process.exit(1)}\" && prisma migrate deploy && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
