@@ -101,7 +101,7 @@ async function main() {
   // A starter guide. Reviews are not seeded: feedback must come from real farmers and customers.
   await db.article.create({
     data: {
-      slug: "planting-your-coffee-seedlings", title: "Planting your coffee seedlings", author: "Terein Kugeroniot team",
+      slug: "planting-your-coffee-seedlings", title: "Planting your coffee seedlings", author: "Terein Kugeroniot team", coverImage: "seedling-leaves",
       published: true, publishedAt: d("2026-12-01"),
       excerpt: "Prepare holes early, plant at the start of the long rains, and keep your batch tag so your harvest can be traced.",
       body: [

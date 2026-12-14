@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { ReviewCard, Stars } from "@/components/reviews";
+import { Photo } from "@/components/photo";
 import { ReviewForm } from "./form";
 
 export const metadata: Metadata = { title: "Feedback" };
@@ -39,9 +40,12 @@ async function Form({ searchParams }: { searchParams: SP }) {
 export default function Page({ searchParams }: { searchParams: SP }) {
   return (
     <>
-      <div className="band alt"><div className="wrap">
-        <h1>What farmers and customers say</h1>
-        <p>Honest feedback on our seedlings, farmer support, delivery and coffee. Every review is from a real farmer, customer or buyer and is checked by our team before it appears.</p>
+      <div className="band alt"><div className="wrap split-photo">
+        <div>
+          <h1>What farmers and customers say</h1>
+          <p>Honest feedback on our seedlings, farmer support, delivery and coffee. Every review is from a real farmer, customer or buyer and is checked by our team before it appears.</p>
+        </div>
+        <Photo name="coffee-drinker" preload sizes="(max-width: 760px) 100vw, 40vw" className="side-photo" />
       </div></div>
       <div className="band"><div className="wrap">
         <Suspense fallback={<p>Loading feedback…</p>}><Reviews searchParams={searchParams} /></Suspense>

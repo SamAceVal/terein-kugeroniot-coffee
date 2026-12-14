@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { Photo } from "@/components/photo";
 
 export const metadata: Metadata = { title: "Farms" };
 
@@ -17,7 +18,8 @@ async function Farms() {
   const lots = farms.reduce((a, f) => a + f.lots.length, 0);
   return (
     <>
-      <div className="band alt"><div className="wrap">
+      <div className="band alt"><div className="wrap split-photo">
+        <div>
         <h1>Farms growing our seedlings</h1>
         <p>Each registered farm records which seedling batches it planted and which harvest lots it produced.</p>
         <div className="stats">
@@ -26,6 +28,8 @@ async function Farms() {
           <div><b>{ha.toFixed(1)} ha</b>under coffee</div>
           <div><b>{lots}</b>harvest lots</div>
         </div>
+        </div>
+        <Photo name="farmer-field" preload sizes="(max-width: 760px) 100vw, 40vw" className="side-photo" />
       </div></div>
       <div className="band"><div className="wrap grid">
         {farms.map((f) => (

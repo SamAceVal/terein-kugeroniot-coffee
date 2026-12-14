@@ -4,8 +4,18 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { kes } from "@/lib/format";
 import { AddToCart } from "@/components/cart";
-import { HeroArt } from "@/components/hero-art";
+import { Photo } from "@/components/photo";
 import { ReviewCard } from "@/components/reviews";
+
+const JOURNEY = [
+  ["nursery-seedlings", "Nursery", "Seedlings raised from certified mother trees, tagged by batch."],
+  ["cherries-unripe", "On the farm", "Planted on a registered farm and recorded against its batch."],
+  ["cherries-ripe", "Harvest", "Ripe cherries picked by hand and logged as a harvest lot."],
+  ["drying-parchment", "Processing", "Washed or natural, then dried on raised beds."],
+  ["beans-green", "Green coffee", "Graded, cupped and offered to local and export buyers."],
+  ["beans-roasted", "Roasting", "Roasted by our buyers for their own customers."],
+  ["latte", "The cup", "Scan the bag's code to see the whole story."],
+] as const;
 
 const FILTERS = ["All", "CBD resistant", "Rust resistant", "Specialty cup", "Low altitude"];
 
@@ -76,7 +86,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ trait?:
               <Link href="/trace" style={{ marginLeft: 14 }}>Trace a code</Link>
             </p>
           </div>
-          <HeroArt />
+          <Photo name="hero-hands-cherries" preload sizes="(max-width: 760px) 100vw, 50vw" className="hero-photo" />
         </div>
       </section>
       <section className="band" id="seedlings">
@@ -87,6 +97,17 @@ export default function Home({ searchParams }: { searchParams: Promise<{ trait?:
             <Catalogue searchParams={searchParams} />
           </Suspense>
         </div>
+      </section>
+      <section className="band journey-band">
+        <div className="wrap">
+          <h2>From seedling to cup</h2>
+          <p>Every stage below is recorded against the same batch tag, so a bag of beans can be traced back to the nursery it started in.</p>
+        </div>
+        <ol className="journey">
+          {JOURNEY.map(([name, title, text]) => (
+            <li key={name}><Photo name={name} sizes="280px" /><h3>{title}</h3><p>{text}</p></li>
+          ))}
+        </ol>
       </section>
       <Suspense><Testimonials /></Suspense>
     </>

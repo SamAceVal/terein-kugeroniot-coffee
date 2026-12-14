@@ -251,6 +251,7 @@ model Article {
   excerpt     String
   body        String           // plain text, blank line between paragraphs
   author      String
+  coverImage  String?          // key from src/lib/photos.ts
   published   Boolean          @default(false)
   publishedAt DateTime?
   comments    ArticleComment[]
