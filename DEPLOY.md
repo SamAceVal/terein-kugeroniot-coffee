@@ -32,8 +32,15 @@ Never run `npm run db:seed` against the live database: it wipes everything and l
 
 ## Vercel + Neon
 
-1. Create a Neon project and copy its pooled connection string.
-2. Import the repository in Vercel, set the build command to `npm run build:deploy` and add the settings above.
+Vercel's free Hobby plan is for personal, non-commercial use, so a shop needs the Pro plan.
+
+1. Sign in at vercel.com with GitHub, choose **Add New → Project** and import `terein-kugeroniot-coffee`.
+2. Before deploying, open **Build and Output Settings** and set the build command to `npm run build:deploy`.
+3. Add the settings above under **Environment Variables**, except `DATABASE_URL`. `SITE_URL` can wait until you have a domain: the site falls back to Vercel's production address.
+4. Deploy. The first build fails because there is no database yet. That's expected.
+5. In the project, open **Storage → Create Database → Neon**, pick a region near Kenya (Frankfurt or Europe), and connect it to the project. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically.
+6. Under **Deployments**, redeploy the latest one. Migrations run during the build.
+7. Optional: add your own domain under **Settings → Domains** and set `SITE_URL` to it.
 
 ## Your own server
 

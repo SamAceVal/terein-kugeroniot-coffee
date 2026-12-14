@@ -3,6 +3,13 @@
 
 const BASE = process.env.MPESA_ENV === "production" ? "https://api.safaricom.co.ke" : "https://sandbox.safaricom.co.ke";
 
+/** Public base URL: SITE_URL, or the production domain Vercel provides. */
+export function siteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  throw new Error("SITE_URL is not set");
+}
+
 export const mpesaConfigured = () => Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET && process.env.MPESA_PASSKEY);
 
 /** Daraja timestamp, YYYYMMDDHHmmss in Nairobi time. */
@@ -28,7 +35,7 @@ export async function stkPush(opts: { phone: string; amount: number; reference: 
   const shortcode = process.env.MPESA_SHORTCODE!;
   const ts = timestamp();
   const password = Buffer.from(shortcode + process.env.MPESA_PASSKEY + ts).toString("base64");
-  const callback = new URL("/api/mpesa/callback", process.env.SITE_URL);
+  const callback = new URL("/api/mpesa/callback", siteUrl());
   if (process.env.MPESA_CALLBACK_TOKEN) callback.searchParams.set("token", process.env.MPESA_CALLBACK_TOKEN);
 
   const res = await fetch(`${BASE}/mpesa/stkpush/v1/processrequest`, {
