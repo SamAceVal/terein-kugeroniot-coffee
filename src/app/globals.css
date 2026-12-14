@@ -78,3 +78,17 @@ textarea{font:16px var(--font-body),sans-serif;padding:8px 10px;border-radius:8p
 .stars{color:var(--cherry);letter-spacing:2px;font-size:18px}.stars span{color:var(--line)}
 .review{margin:0}.review blockquote{margin:0;font-size:17px}.review figcaption{font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .reply{background:var(--leaf2);border-radius:10px;padding:10px;margin:0;font-size:15px}
+img{height:auto}
+.hero-photo{width:100%;border-radius:22px;object-fit:cover;aspect-ratio:4/3}
+.split-photo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.side-photo{width:100%;border-radius:18px;object-fit:cover;aspect-ratio:4/3}
+@media(max-width:760px){.split-photo{grid-template-columns:minmax(0,1fr)}.side-photo{aspect-ratio:16/9}}
+.journey-band{padding-inline:0}.journey-band .wrap{padding-inline:max(5vw,16px)}
+.journey{list-style:none;margin:20px 0 0;padding:0 max(5vw,16px) 8px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory}
+.journey li{flex:0 0 240px;scroll-snap-align:start}
+.journey img{width:240px;height:180px;object-fit:cover;border-radius:14px;display:block}
+.journey h3{margin:10px 0 4px}.journey p{margin:0;font-size:15px;color:var(--mut)}
+.photo-card{margin:0;padding:0;overflow:hidden}.photo-card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.photo-card figcaption{padding:14px 18px}
+.card-photo{width:calc(100% + 36px);margin:-18px -18px 6px;aspect-ratio:3/2;object-fit:cover;border-radius:14px 14px 0 0;max-width:none}
+.article-photo{width:100%;border-radius:14px;margin:8px 0 16px}
+@media(prefers-reduced-motion:no-preference){.journey{scroll-behavior:smooth}}

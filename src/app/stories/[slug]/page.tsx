@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Paragraphs, ROLE_LABEL } from "@/components/reviews";
+import { Photo } from "@/components/photo";
+import { isPhoto } from "@/lib/photos";
 import { CommentForm } from "./comment-form";
 
 const fmt = (d: Date) => d.toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" });
@@ -21,6 +23,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
       <p className="sample"><Link href="/stories">Stories and guides</Link> · {a.publishedAt && fmt(a.publishedAt)} · {a.author}</p>
       <h1>{a.title}</h1>
       <p style={{ fontSize: 18 }}><b>{a.excerpt}</b></p>
+      {isPhoto(a.coverImage) && <Photo name={a.coverImage} preload sizes="(max-width: 700px) 100vw, 640px" className="article-photo" />}
       <Paragraphs text={a.body} />
       <section style={{ marginTop: 40 }}>
         <h2>Comments</h2>

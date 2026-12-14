@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="band site-footer">
             <div className="wrap">
               <div><b style={{ color: "#fff" }}>Terein Kugeroniot Coffee</b><br />Seedlings, farms and beans, traced.</div>
-              <div>Pay with M-Pesa, bank transfer or on collection.</div>
+              <div>Pay with M-Pesa, bank transfer or on collection.<br /><Link href="/credits">Photo credits</Link></div>
             </div>
           </footer>
         </CartProvider>

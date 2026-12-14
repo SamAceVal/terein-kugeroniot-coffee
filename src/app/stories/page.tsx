@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { Photo } from "@/components/photo";
+import { isPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Stories and guides" };
 
@@ -14,6 +16,7 @@ async function List() {
     <div className="grid">
       {articles.map((a) => (
         <article className="card" key={a.id}>
+          {isPhoto(a.coverImage) && <Photo name={a.coverImage} sizes="(max-width: 760px) 100vw, 33vw" className="card-photo" />}
           <small className="sample">{a.publishedAt?.toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" })} · {a.author}</small>
           <h3><Link href={`/stories/${a.slug}`}>{a.title}</Link></h3>
           <p style={{ margin: 0 }}>{a.excerpt}</p>
@@ -27,9 +30,12 @@ async function List() {
 export default function Page() {
   return (
     <>
-      <div className="band alt"><div className="wrap">
-        <h1>Stories and guides</h1>
-        <p>Planting guides, farm stories and news from the nursery to the market.</p>
+      <div className="band alt"><div className="wrap split-photo">
+        <div>
+          <h1>Stories and guides</h1>
+          <p>Planting guides, farm stories and news from the nursery to the market.</p>
+        </div>
+        <Photo name="farmer-picking" preload sizes="(max-width: 760px) 100vw, 40vw" className="side-photo" />
       </div></div>
       <div className="band"><div className="wrap"><Suspense fallback={<p>Loading…</p>}><List /></Suspense></div></div>
     </>

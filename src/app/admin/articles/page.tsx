@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/session";
 import { deleteArticle, saveArticle } from "../actions";
 import { Flash } from "../ui";
+import { PHOTOS } from "@/lib/photos";
 
 type SP = Promise<{ ok?: string; error?: string; edit?: string }>;
 
@@ -22,6 +23,12 @@ async function Articles({ searchParams }: { searchParams: SP }) {
         <label>Title<input id="aTitle" name="title" required maxLength={160} defaultValue={current?.title} /></label>
         <label>Summary (shown in the list and at the top)<textarea id="aExcerpt" name="excerpt" required maxLength={400} rows={2} defaultValue={current?.excerpt} /></label>
         <label>Article (leave a blank line between paragraphs)<textarea id="aBody" name="body" required rows={14} defaultValue={current?.body} /></label>
+        <label>Cover photo
+          <select id="aCover" name="coverImage" defaultValue={current?.coverImage ?? ""}>
+            <option value="">None</option>
+            {Object.entries(PHOTOS).map(([k, p]) => <option key={k} value={k}>{p.alt}</option>)}
+          </select>
+        </label>
         <label>Author<input id="aAuthor" name="author" required maxLength={80} defaultValue={current?.author ?? "Terein Kugeroniot team"} /></label>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" name="published" id="aPublished" defaultChecked={current?.published} style={{ width: 22, minHeight: 22 }} /> Published</label>
         <button>Save</button> {current && <Link href="/admin/articles" style={{ marginLeft: 12 }}>Cancel</Link>}

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { endSession, passwordMatches, requireStaff, startSession } from "@/lib/session";
 import { kenyaDate, nextBatchCode, nextFarmCode, nextLotCode } from "@/lib/codes";
 import { normalisePhone } from "@/lib/format";
+import { isPhoto } from "@/lib/photos";
 
 const back = (path: string, kind: "ok" | "error", msg: string): never =>
   redirect(`${path}?${kind}=${encodeURIComponent(msg)}`);
@@ -215,10 +216,11 @@ export async function saveArticle(form: FormData) {
   const d = parse(z.object({
     id: optional(text(40)), title: text(160), excerpt: text(400), body: z.string().trim().min(1).max(50_000),
     author: text(80), published: optional(z.literal("on")),
+    coverImage: optional(z.string().refine(isPhoto, "Unknown photo")),
   }), form, "/admin/articles");
   const published = d.published === "on";
   const existing = d.id ? await db.article.findUnique({ where: { id: d.id } }) : null;
-  const fields = { title: d.title, excerpt: d.excerpt, body: d.body, author: d.author, published,
+  const fields = { title: d.title, excerpt: d.excerpt, body: d.body, author: d.author, coverImage: d.coverImage ?? null, published,
     publishedAt: published ? (existing?.publishedAt ?? new Date()) : existing?.publishedAt ?? null };
   if (existing) {
     await db.article.update({ where: { id: existing.id }, data: fields });

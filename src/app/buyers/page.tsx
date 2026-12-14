@@ -4,6 +4,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { kg, market } from "@/lib/format";
+import { Photo } from "@/components/photo";
+
+const PACKING = [
+  ["sack-green-beans", "Export green coffee", "Green coffee in jute sacks, each marked with its lot code for traceability."],
+  ["retail-bag", "Local roasters and shops", "Smaller packs for local roasters, cafés and retailers."],
+  ["sack-roasted-beans", "Roasted to order", "Roasted coffee in bulk sacks for cafés and resellers, on request."],
+] as const;
 
 export const metadata: Metadata = { title: "Buy green coffee" };
 
@@ -18,7 +25,8 @@ async function Lots({ searchParams }: { searchParams: Promise<{ market?: string 
   const top = Math.max(0, ...all.map((l) => l.cupScore ?? 0));
   return (
     <>
-      <div className="band alt"><div className="wrap">
+      <div className="band alt"><div className="wrap split-photo">
+        <div>
         <h1>Traceable green coffee for local and export buyers</h1>
         <p>Every lot links back to its farm and seedling batches. Request a sample or reserve volume for local roasting or export.</p>
         <div className="stats">
@@ -27,6 +35,8 @@ async function Lots({ searchParams }: { searchParams: Promise<{ market?: string 
           <div><b>{top.toFixed(1)}</b>top cup score</div>
           <div><b>{all.length}</b>lots traced to seedling batch</div>
         </div>
+        </div>
+        <Photo name="warehouse-sacks" preload sizes="(max-width: 760px) 100vw, 40vw" className="side-photo" />
       </div></div>
       <div className="band"><div className="wrap">
         <div className="filters">
@@ -50,6 +60,15 @@ async function Lots({ searchParams }: { searchParams: Promise<{ market?: string 
             ))}
           </tbody>
         </table>
+      </div></div>
+      <div className="band alt"><div className="wrap">
+        <h2>Packed for your market</h2>
+        <p>Tell us how you need it when you request a lot.</p>
+        <div className="grid">
+          {PACKING.map(([name, title, text]) => (
+            <figure className="card photo-card" key={name}><Photo name={name} sizes="(max-width: 760px) 100vw, 33vw" /><figcaption><h3>{title}</h3><p>{text}</p></figcaption></figure>
+          ))}
+        </div>
       </div></div>
     </>
   );
