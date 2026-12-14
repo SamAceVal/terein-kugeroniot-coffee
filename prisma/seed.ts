@@ -7,6 +7,10 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
 const d = (s: string) => new Date(s + "T00:00:00+03:00");
 
 async function main() {
+  // This script WIPES the database and loads fictional sample data. Never run it on the live site.
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_SAMPLE_SEED !== "yes") {
+    throw new Error("Refusing to load sample data in production. Use `npm run db:setup` instead.");
+  }
   await db.$transaction([
     db.articleComment.deleteMany(), db.article.deleteMany(), db.review.deleteMany(),
     db.payment.deleteMany(), db.orderItem.deleteMany(), db.order.deleteMany(),
