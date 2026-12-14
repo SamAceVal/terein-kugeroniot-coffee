@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { kes } from "@/lib/format";
 import { AddToCart } from "@/components/cart";
 import { HeroArt } from "@/components/hero-art";
+import { ReviewCard } from "@/components/reviews";
 
 const FILTERS = ["All", "CBD resistant", "Rust resistant", "Specialty cup", "Low altitude"];
 
@@ -48,6 +49,19 @@ async function Catalogue({ searchParams }: { searchParams: Promise<{ trait?: str
   );
 }
 
+async function Testimonials() {
+  await connection();
+  const reviews = await db.review.findMany({ where: { status: "APPROVED", featured: true }, orderBy: { createdAt: "desc" }, take: 6 });
+  return (
+    <section className="band alt"><div className="wrap">
+      <h2>What farmers and customers say</h2>
+      {reviews.length ? <div className="grid">{reviews.map((r) => <ReviewCard key={r.id} r={r} />)}</div>
+        : <p>We&apos;re collecting the first reviews from farmers and customers.</p>}
+      <p style={{ marginTop: 18 }}><Link href="/feedback">Read all feedback</Link> · <Link href="/feedback#share">Share yours</Link></p>
+    </div></section>
+  );
+}
+
 export default function Home({ searchParams }: { searchParams: Promise<{ trait?: string }> }) {
   return (
     <>
@@ -74,6 +88,7 @@ export default function Home({ searchParams }: { searchParams: Promise<{ trait?:
           </Suspense>
         </div>
       </section>
+      <Suspense><Testimonials /></Suspense>
     </>
   );
 }

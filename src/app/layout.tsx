@@ -28,6 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/farms">Farms</Link>
                 <Link href="/trace">Trace</Link>
                 <Link href="/buyers">Buy beans</Link>
+                <Link href="/stories">Stories</Link>
+                <Link href="/feedback">Feedback</Link>
               </nav>
               <CartButton />
             </div>
