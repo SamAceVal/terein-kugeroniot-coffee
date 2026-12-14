@@ -70,3 +70,11 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .site-footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
 @media(max-width:600px){.site-header{position:static}.site-header .wrap{gap:4px}.site-header nav a{padding:8px 10px}}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;align-items:end}
+form.inline{display:flex;gap:6px;flex-wrap:wrap;align-items:center}form.inline input,form.inline select{width:auto;max-width:110px}
+.admin h2{font-size:24px}
+textarea{font:16px var(--font-body),sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;margin-top:4px;font-weight:400}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.stars{color:var(--cherry);letter-spacing:2px;font-size:18px}.stars span{color:var(--line)}
+.review{margin:0}.review blockquote{margin:0;font-size:17px}.review figcaption{font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.reply{background:var(--leaf2);border-radius:10px;padding:10px;margin:0;font-size:15px}

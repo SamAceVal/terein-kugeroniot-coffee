@@ -86,3 +86,62 @@ export async function requestSample(_: SampleState, form: FormData): Promise<Sam
   await db.sampleRequest.create({ data: { lotId: lot.id, company: p.data.company, email: p.data.email, destination: p.data.destination, kind: p.data.kind, kg: p.data.kg } });
   return { done: true };
 }
+
+/* ---------- public feedback (held for moderation) ---------- */
+
+const ROLES = ["FARMER", "CUSTOMER", "BUYER"] as const;
+const blank = (v: unknown) => (v === "" || v == null ? undefined : v);
+
+const ReviewInput = z.object({
+  authorName: z.string().trim().min(2).max(80),
+  role: z.enum(ROLES),
+  county: z.preprocess(blank, z.string().trim().max(40).optional()),
+  contact: z.preprocess(blank, z.string().trim().max(120).optional()),
+  subject: z.enum(["SEEDLINGS", "FARMER_SUPPORT", "DELIVERY", "COFFEE", "GENERAL"]),
+  rating: z.coerce.number().int().min(1).max(5),
+  body: z.string().trim().min(10).max(2000),
+  code: z.preprocess(blank, z.string().trim().toUpperCase().max(30).optional()),
+  website: z.string().max(0).optional(), // honeypot: real people leave it empty
+});
+
+export type FeedbackState = { error?: string; done?: boolean };
+
+export async function submitReview(_: FeedbackState, form: FormData): Promise<FeedbackState> {
+  const p = ReviewInput.safeParse(Object.fromEntries(form));
+  if (!p.success) {
+    const f = p.error.issues[0]?.path[0];
+    if (f === "website") return { done: true };
+    return { error: f === "body" ? "Please write at least a sentence (10 characters or more)." : "Please fill in your name, who you are, a rating and your feedback." };
+  }
+  const { code, ...rest } = p.data;
+  delete rest.website;
+  const d = rest;
+  const link: { batchId?: string; farmId?: string; lotId?: string } = {};
+  if (code) {
+    if (code.startsWith("BAT-")) link.batchId = (await db.seedlingBatch.findUnique({ where: { code } }))?.id;
+    else if (code.startsWith("FRM-")) link.farmId = (await db.farm.findUnique({ where: { code } }))?.id;
+    else if (code.startsWith("LOT-")) link.lotId = (await db.harvestLot.findUnique({ where: { code } }))?.id;
+    if (!link.batchId && !link.farmId && !link.lotId) return { error: `We couldn't find the code ${code}. Leave it empty if you're not sure.` };
+  }
+  await db.review.create({ data: { ...d, ...link } });
+  return { done: true };
+}
+
+const CommentInput = z.object({
+  articleId: z.string().max(40),
+  name: z.string().trim().min(2).max(80),
+  role: z.preprocess(blank, z.enum(ROLES).optional()),
+  body: z.string().trim().min(2).max(1500),
+  website: z.string().max(0).optional(),
+});
+
+export async function submitComment(_: FeedbackState, form: FormData): Promise<FeedbackState> {
+  const p = CommentInput.safeParse(Object.fromEntries(form));
+  if (!p.success) return p.error.issues[0]?.path[0] === "website" ? { done: true } : { error: "Please add your name and a comment." };
+  const d = { ...p.data };
+  delete d.website;
+  const article = await db.article.findFirst({ where: { id: d.articleId, published: true } });
+  if (!article) return { error: "This article is no longer available." };
+  await db.articleComment.create({ data: d });
+  return { done: true };
+}

@@ -8,6 +8,7 @@ const d = (s: string) => new Date(s + "T00:00:00+03:00");
 
 async function main() {
   await db.$transaction([
+    db.articleComment.deleteMany(), db.article.deleteMany(), db.review.deleteMany(),
     db.payment.deleteMany(), db.orderItem.deleteMany(), db.order.deleteMany(),
     db.sampleRequest.deleteMany(), db.sale.deleteMany(), db.buyer.deleteMany(),
     db.lotBatch.deleteMany(), db.harvestLot.deleteMany(), db.farmPlanting.deleteMany(),
@@ -93,6 +94,20 @@ async function main() {
       },
     });
   }
+  // A starter guide. Reviews are not seeded: feedback must come from real farmers and customers.
+  await db.article.create({
+    data: {
+      slug: "planting-your-coffee-seedlings", title: "Planting your coffee seedlings", author: "Terein Kugeroniot team",
+      published: true, publishedAt: d("2026-12-01"),
+      excerpt: "Prepare holes early, plant at the start of the long rains, and keep your batch tag so your harvest can be traced.",
+      body: [
+        "Dig planting holes about 60 cm wide and 60 cm deep two to three months before planting. Keep the topsoil to one side, then refill the hole with that topsoil mixed with well-rotted manure so it can settle.",
+        "Spacing depends on the variety. Compact Ruiru 11 can be planted about 2 m by 2 m, which gives roughly 2,500 trees per hectare. Taller varieties such as SL28, SL34 and Batian need wider spacing, around 2.7 m by 2.7 m. Ask our team if you are not sure what suits your farm.",
+        "Plant at the start of the long rains so the roots establish before the dry season. Remove the polythene sleeve carefully, set the seedling at the same depth it grew in the nursery, firm the soil and mulch around the base without touching the stem.",
+        "Keep the batch tag that came with your seedlings and register your farm with us. When your first harvest is delivered, the lot is linked back to that batch, so buyers can see exactly where your coffee came from.",
+      ].join("\n\n"),
+    },
+  });
   console.log("Seeded sample data.");
 }
 

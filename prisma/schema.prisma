@@ -61,6 +61,7 @@ model SeedlingBatch {
   plantings  FarmPlanting[]
   lots       LotBatch[]
   orderItems OrderItem[]
+  reviews    Review[]
   createdAt  DateTime       @default(now())
 }
 
@@ -79,6 +80,7 @@ model Farm {
   plantings  FarmPlanting[]
   lots       HarvestLot[]
   orders     Order[]
+  reviews    Review[]
   createdAt  DateTime       @default(now())
 }
 
@@ -111,6 +113,7 @@ model HarvestLot {
   batches    LotBatch[]
   sales      Sale[]
   sampleRequests SampleRequest[]
+  reviews    Review[]
 }
 
 model LotBatch {
@@ -194,4 +197,74 @@ model Payment {
   resultDesc        String?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
+}
+
+// ---------- Feedback and articles (all public submissions are moderated) ----------
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuthorRole {
+  FARMER
+  CUSTOMER
+  BUYER
+}
+
+enum ReviewSubject {
+  SEEDLINGS
+  FARMER_SUPPORT
+  DELIVERY
+  COFFEE
+  GENERAL
+}
+
+model Review {
+  id         String           @id @default(cuid())
+  authorName String
+  role       AuthorRole
+  county     String?
+  contact    String?          // phone or email, staff only, never shown
+  subject    ReviewSubject
+  rating     Int              // 1-5
+  body       String
+  batch      SeedlingBatch?   @relation(fields: [batchId], references: [id])
+  batchId    String?
+  farm       Farm?            @relation(fields: [farmId], references: [id])
+  farmId     String?
+  lot        HarvestLot?      @relation(fields: [lotId], references: [id])
+  lotId      String?
+  status     ModerationStatus @default(PENDING)
+  featured   Boolean          @default(false) // shown on the home page
+  staffReply String?
+  createdAt  DateTime         @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Article {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  excerpt     String
+  body        String           // plain text, blank line between paragraphs
+  author      String
+  published   Boolean          @default(false)
+  publishedAt DateTime?
+  comments    ArticleComment[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ArticleComment {
+  id        String           @id @default(cuid())
+  article   Article          @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId String
+  name      String
+  role      AuthorRole?
+  body      String
+  status    ModerationStatus @default(PENDING)
+  createdAt DateTime         @default(now())
 }

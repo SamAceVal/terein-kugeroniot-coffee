@@ -4,6 +4,8 @@ import Link from "next/link";
 import { resolveTrace } from "@/lib/trace";
 import { kg, market, monthYear } from "@/lib/format";
 import { TraceSearch } from "../search";
+import { db } from "@/lib/db";
+import { ReviewCard } from "@/components/reviews";
 
 async function Chain({ params }: { params: Promise<{ code: string }> }) {
   await connection();
@@ -36,7 +38,15 @@ async function Chain({ params }: { params: Promise<{ code: string }> }) {
       </div>)) : <p>Not sold yet. <Link href="/buyers">See available lots.</Link></p> },
   ];
 
+  const reviews = await db.review.findMany({
+    where: { status: "APPROVED", OR: [
+      { batchId: { in: t.batches.map((b) => b.id) } }, { farmId: { in: t.farms.map((f) => f.id) } }, { lotId: { in: t.lots.map((l) => l.id) } },
+    ] },
+    orderBy: { createdAt: "desc" }, take: 6,
+  });
+
   return (
+    <>
     <div className="split">
       <div>
         <h2>{t.code}</h2>
@@ -54,6 +64,12 @@ async function Chain({ params }: { params: Promise<{ code: string }> }) {
         <p style={{ margin: "6px 0 0", fontSize: 13 }}>{t.code}<br /><a href={`/api/qr/${t.code}`} download={`${t.code}.svg`}>Download tag</a></p>
       </div>
     </div>
+    <section style={{ marginTop: 32 }}>
+      <h2>Feedback on this {["batch", "farm", "lot"][t.stage]}</h2>
+      {reviews.length ? <div className="grid">{reviews.map((r) => <ReviewCard key={r.id} r={r} />)}</div> : <p>No feedback yet.</p>}
+      <p><Link href={`/feedback?code=${t.code}#share`}>Share feedback about {t.code}</Link></p>
+    </section>
+    </>
   );
 }
 
