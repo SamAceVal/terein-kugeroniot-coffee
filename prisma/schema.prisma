@@ -1,0 +1,197 @@
+// Traceability chain: SeedlingBatch -> FarmPlanting -> Farm -> HarvestLot -> Sale -> Buyer
+// Every batch, farm and lot has a short public `code` that is printed as a QR tag.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Market {
+  LOCAL
+  EXPORT
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  FAILED
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MPESA
+  BANK_TRANSFER
+  PAY_ON_COLLECTION
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Variety {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String
+  altitude    String
+  traits      String[]
+  batches     SeedlingBatch[]
+}
+
+model SeedlingBatch {
+  id         String         @id @default(cuid())
+  code       String         @unique // e.g. BAT-2407-SL28
+  variety    Variety        @relation(fields: [varietyId], references: [id])
+  varietyId  String
+  nursery    String
+  sownOn     DateTime
+  motherSource String       // where seed / scions came from
+  quantity   Int            // seedlings raised
+  stock      Int            // seedlings still for sale
+  priceKes   Int            // price per seedling in KES
+  ageMonths  Int
+  plantings  FarmPlanting[]
+  lots       LotBatch[]
+  orderItems OrderItem[]
+  createdAt  DateTime       @default(now())
+}
+
+model Farm {
+  id         String         @id @default(cuid())
+  code       String         @unique // e.g. FRM-NY-031
+  name       String
+  farmerName String
+  phone      String?
+  county     String
+  altitudeM  Int
+  hectares   Float
+  trees      Int
+  latitude   Float?
+  longitude  Float?
+  plantings  FarmPlanting[]
+  lots       HarvestLot[]
+  orders     Order[]
+  createdAt  DateTime       @default(now())
+}
+
+model FarmPlanting {
+  id        String        @id @default(cuid())
+  farm      Farm          @relation(fields: [farmId], references: [id])
+  farmId    String
+  batch     SeedlingBatch @relation(fields: [batchId], references: [id])
+  batchId   String
+  quantity  Int
+  plantedOn DateTime
+
+  @@unique([farmId, batchId])
+}
+
+model HarvestLot {
+  id         String     @id @default(cuid())
+  code       String     @unique // e.g. LOT-NY-25-014
+  farm       Farm       @relation(fields: [farmId], references: [id])
+  farmId     String
+  harvest    String     // e.g. "Oct 2025 main crop"
+  harvestedOn DateTime
+  process    String     // Washed, Natural, Honey
+  station    String     // wet mill or drying site
+  grade      String     // AA, AB, PB, C ...
+  cupScore   Float?
+  greenKg    Int
+  availableKg Int
+  market     Market
+  batches    LotBatch[]
+  sales      Sale[]
+  sampleRequests SampleRequest[]
+}
+
+model LotBatch {
+  lot     HarvestLot    @relation(fields: [lotId], references: [id])
+  lotId   String
+  batch   SeedlingBatch @relation(fields: [batchId], references: [id])
+  batchId String
+
+  @@id([lotId, batchId])
+}
+
+model Buyer {
+  id      String @id @default(cuid())
+  name    String
+  country String
+  market  Market
+  sales   Sale[]
+}
+
+model Sale {
+  id      String     @id @default(cuid())
+  lot     HarvestLot @relation(fields: [lotId], references: [id])
+  lotId   String
+  buyer   Buyer      @relation(fields: [buyerId], references: [id])
+  buyerId String
+  kg      Int
+  soldOn  DateTime
+  market  Market
+}
+
+model SampleRequest {
+  id          String     @id @default(cuid())
+  lot         HarvestLot @relation(fields: [lotId], references: [id])
+  lotId       String
+  company     String
+  email       String
+  destination String
+  kind        String     // sample | reserve
+  kg          Int
+  createdAt   DateTime   @default(now())
+}
+
+model Order {
+  id           String        @id @default(cuid())
+  ref          String        @unique // e.g. TK-48213
+  customerName String
+  phone        String        // 2547XXXXXXXX
+  county       String
+  farm         Farm?         @relation(fields: [farmId], references: [id])
+  farmId       String?
+  method       PaymentMethod
+  status       OrderStatus   @default(PENDING_PAYMENT)
+  subtotalKes  Int
+  deliveryKes  Int
+  totalKes     Int
+  items        OrderItem[]
+  payments     Payment[]
+  createdAt    DateTime      @default(now())
+}
+
+model OrderItem {
+  id        String        @id @default(cuid())
+  order     Order         @relation(fields: [orderId], references: [id])
+  orderId   String
+  batch     SeedlingBatch @relation(fields: [batchId], references: [id])
+  batchId   String
+  quantity  Int
+  priceKes  Int
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  order             Order         @relation(fields: [orderId], references: [id])
+  orderId           String
+  method            PaymentMethod
+  amountKes         Int
+  status            PaymentStatus @default(PENDING)
+  merchantRequestId String?
+  checkoutRequestId String?       @unique
+  receipt           String?       // M-Pesa receipt number
+  resultDesc        String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
