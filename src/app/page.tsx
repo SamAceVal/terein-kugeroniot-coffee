@@ -43,7 +43,7 @@ async function Catalogue({ searchParams }: { searchParams: Promise<{ trait?: str
             </div>
           </div>
         ))}
-        {!batches.length && <p>No seedlings match this filter right now.</p>}
+        {!batches.length && <p>{active === "All" ? "New seedling batches will be listed here soon." : "No seedlings match this filter right now."}</p>}
       </div>
     </>
   );
