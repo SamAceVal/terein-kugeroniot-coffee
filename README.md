@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Terein Kugeroniot Coffee
 
-## Getting Started
+Online shop for certified coffee seedlings, with traceability from each seedling batch to the farm it is planted on, the harvest lots that farm produces, and the local or export buyers of those beans.
 
-First, run the development server:
+## What's in it
+
+| Page | What it does |
+| --- | --- |
+| `/` | Seedling catalogue (Batian, Ruiru 11, SL28, SL34, K7) with trait filters and add to cart |
+| `/cart` | Checkout with M-Pesa STK push, bank transfer or pay on collection; links seedlings to a farm |
+| `/orders/[ref]` | Order status, payment state and the batch tags on the seedlings |
+| `/farms` | Registered farms with their seedling batches and harvest lots |
+| `/trace`, `/trace/[code]` | Trace any `BAT-`, `FRM-` or `LOT-` code: batch → farm → harvest lot → buyer, with a printable QR tag |
+| `/buyers`, `/buyers/[code]` | Green coffee lots for local and export buyers, with sample / reservation requests |
+| `/api/qr/[code]` | SVG QR code that opens the trace page for that code |
+| `/api/mpesa/callback` | Receives Safaricom's STK push result and marks the order paid or failed |
+
+## Stack
+
+Next.js 16 (App Router, Cache Components, Server Actions) · PostgreSQL with Prisma 7 · M-Pesa Daraja API · `qrcode` for tags · Zod for input validation.
+
+## Run it locally
 
 ```bash
+cp .env.example .env          # set DATABASE_URL
+npm install                   # also generates the Prisma client
+npm run db:migrate            # create tables
+npm run db:seed               # load sample data (fictional farms, lots and buyers)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## M-Pesa
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Leave `MPESA_CONSUMER_KEY` empty and checkout runs in **demo mode**: orders are saved but no payment prompt is sent.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To take payments, create an app on the Safaricom Daraja portal and set `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `SITE_URL` (must be public HTTPS so Safaricom can reach the callback) and a random `MPESA_CALLBACK_TOKEN`. Use `MPESA_ENV=sandbox` until the paybill is approved for production.
 
-## Learn More
+## Data model
 
-To learn more about Next.js, take a look at the following resources:
+`Variety → SeedlingBatch → FarmPlanting → Farm → HarvestLot → Sale → Buyer`, plus `Order`, `OrderItem`, `Payment` and `SampleRequest`. See `prisma/schema.prisma`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Not built yet
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Staff admin to record plantings, harvest lots and sales (today they come from the seed script or the database)
+- Farmer self-registration and login
+- Card payments for international buyers
+- SMS notifications
