@@ -13,7 +13,8 @@
     "db:seed": "prisma db seed",
     "typecheck": "tsc --noEmit",
     "db:setup": "tsx prisma/setup.ts",
-    "build:deploy": "prisma migrate deploy && tsx prisma/setup.ts && next build"
+    "build:deploy": "prisma migrate deploy && tsx prisma/setup.ts && next build",
+    "build:demo": "node -e \"if(process.env.DEMO_MODE!=='yes'){console.error('build:demo needs DEMO_MODE=yes');process.exit(1)}\" && prisma migrate deploy && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

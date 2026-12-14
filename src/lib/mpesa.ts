@@ -3,7 +3,10 @@
 
 const BASE = process.env.MPESA_ENV === "production" ? "https://api.safaricom.co.ke" : "https://sandbox.safaricom.co.ke";
 
-export const mpesaConfigured = () => Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET && process.env.MPESA_PASSKEY);
+import { isDemo } from "./demo";
+
+// Demo mode never charges a real phone, even if keys are set.
+export const mpesaConfigured = () => !isDemo() && Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET && process.env.MPESA_PASSKEY);
 
 /** Daraja timestamp, YYYYMMDDHHmmss in Nairobi time. */
 function timestamp(now = new Date()) {
